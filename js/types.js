@@ -191,5 +191,130 @@
     },
   };
 
+  // ---------------------------------------------------------------------
+  // vCard-Datei (.vcf, Version 2.1 / 3.0 / 4.0) in die Formularfelder lesen
+  // ---------------------------------------------------------------------
+  function decodeQP(str, charset) {
+    const bytes = [];
+    const s = str.replace(/=\r?\n/g, '');
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '=' && /^[0-9a-f]{2}$/i.test(s.substr(i + 1, 2))) {
+        bytes.push(parseInt(s.substr(i + 1, 2), 16));
+        i += 2;
+      } else bytes.push(s.charCodeAt(i) & 0xff);
+    }
+    try {
+      return new TextDecoder(charset || 'utf-8').decode(new Uint8Array(bytes));
+    } catch (e) {
+      return new TextDecoder('utf-8').decode(new Uint8Array(bytes));
+    }
+  }
+
+  const vUnesc = (s) => String(s || '').replace(/\\([\\,;nN])/g, (m, c) => (c === 'n' || c === 'N' ? '\n' : c));
+
+  // Teilt an ";" (nicht an "\;")
+  const splitV = (s) => {
+    const out = [];
+    let cur = '';
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '\\' && i + 1 < s.length) { cur += s[i] + s[i + 1]; i++; }
+      else if (s[i] === ';') { out.push(cur); cur = ''; }
+      else cur += s[i];
+    }
+    out.push(cur);
+    return out.map(vUnesc);
+  };
+
+  function parseVCard(text) {
+    // Erste Karte, Zeilenumbrüche normalisieren, gefaltete Zeilen zusammenführen
+    text = String(text).replace(/\r\n?/g, '\n');
+    const begin = text.search(/^BEGIN:VCARD/im);
+    if (begin < 0) return null;
+    text = text.slice(begin);
+    const end = text.search(/^END:VCARD/im);
+    if (end > 0) text = text.slice(0, end);
+    text = text.replace(/=\n/g, '=\u0000'); // Quoted-Printable-Umbrüche schützen
+    text = text.replace(/\n[ \t]/g, '');
+    text = text.replace(/=\u0000/g, '=\n');
+
+    const d = {};
+    const tels = [];
+    for (const line of text.split('\n')) {
+      const idx = line.indexOf(':');
+      if (idx < 0) continue;
+      const head = line.slice(0, idx);
+      let value = line.slice(idx + 1);
+      const parts = head.split(';');
+      const name = parts[0].replace(/^item\d+\./i, '').toUpperCase();
+      const params = parts.slice(1).join(';').toUpperCase();
+      if (/ENCODING=QUOTED-PRINTABLE|(^|;)QUOTED-PRINTABLE/.test(params)) {
+        const cs = /CHARSET=([^;:]+)/.exec(params);
+        value = decodeQP(value, cs && cs[1].toLowerCase());
+      }
+      const typeStr = params;
+      switch (name) {
+        case 'N': {
+          const n = splitV(value);
+          if (n[0]) d.last = n[0];
+          if (n[1]) d.first = n[1];
+          break;
+        }
+        case 'FN':
+          d._fn = vUnesc(value);
+          break;
+        case 'ORG':
+          d.org = splitV(value).filter(Boolean).join(', ');
+          break;
+        case 'TITLE':
+          d.title = vUnesc(value);
+          break;
+        case 'TEL':
+          tels.push({ v: value.replace(/^tel:/i, '').trim(), t: typeStr });
+          break;
+        case 'EMAIL':
+          if (!d.email) d.email = value.replace(/^mailto:/i, '').trim();
+          break;
+        case 'URL':
+          if (!d.web) d.web = vUnesc(value).trim();
+          break;
+        case 'ADR':
+          if (!d._adr) {
+            const a = splitV(value);
+            d._adr = true;
+            d.street = [a[1], a[2]].filter(Boolean).join(', ');
+            d.city = a[3] || '';
+            d.zip = a[5] || '';
+            d.country = a[6] || '';
+          }
+          break;
+        case 'BDAY': {
+          const m = /^(\d{4})-?(\d{2})-?(\d{2})/.exec(value.trim());
+          if (m) d.birthday = m[1] + '-' + m[2] + '-' + m[3];
+          break;
+        }
+        case 'NOTE':
+          d.note = vUnesc(value);
+          break;
+      }
+    }
+    // Telefonnummern: Mobile und Geschäft zuordnen
+    const cell = tels.find((t) => /CELL|MOBILE|IPHONE/.test(t.t));
+    const work = tels.find((t) => t !== cell && /WORK/.test(t.t));
+    const other = tels.filter((t) => t !== cell && t !== work);
+    if (cell) d.mobile = cell.v;
+    if (work) d.work = work.v;
+    if (!d.mobile && other.length) d.mobile = other.shift().v;
+    if (!d.work && other.length) d.work = other.shift().v;
+    if (!d.first && !d.last && d._fn) {
+      const p = d._fn.trim().split(/\s+/);
+      d.last = p.length > 1 ? p.pop() : '';
+      d.first = p.join(' ');
+    }
+    delete d._fn;
+    delete d._adr;
+    return d;
+  }
+
   window.QRCR_TYPES = TYPES;
+  window.QRCR_PARSE_VCARD = parseVCard;
 })();

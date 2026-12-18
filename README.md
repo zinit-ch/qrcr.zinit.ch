@@ -7,6 +7,7 @@ Alles läuft lokal im Browser, es werden keine Daten an einen Server geschickt.
 ## Funktionen
 
 - **Inhaltstypen:** Link, Text, E-Mail, Telefon, SMS, WLAN, Kontakt (vCard), Standort, Termin (Kalender)
+- **vCard-Import:** bestehende Kontakte als .vcf-Datei laden
 - **Rahmen:** ohne, Linie, gestrichelt, rund, gefüllt, Sprechblase, mit Text oben und Untertitel
 - **Farben:** Vorder- und Hintergrund, Farbverlauf, eigene Farbe für die Ecken, transparenter Hintergrund, Farbvorlagen
 - **Stil:** Module als Quadrate, abgerundet, Punkte oder Rauten; Ecken eckig, abgerundet, Blatt oder Kreis

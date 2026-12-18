@@ -58,9 +58,10 @@ body {
 .brand-text strong { font-size: 22px; letter-spacing: .08em; font-weight: 800; }
 .brand-text span { font-size: 13px; opacity: .8; }
 .version-badge {
-  align-self: flex-start; margin-top: 2px;
-  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
+  align-self: center;
+  font-size: 11px; font-weight: 500; padding: 1px 7px; border-radius: 999px;
+  color: rgba(255,255,255,.6); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+  font-variant-numeric: tabular-nums;
 }
 .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .topbar .btn.ghost { color: #fff; border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.06); }
@@ -147,6 +148,12 @@ input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; m
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; user-select: none; }
 
 .hint { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+.import-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px dashed var(--line);
+}
+.import-bar span { font-size: 13px; color: var(--muted); }
 
 /* ---------- Typ-Auswahl & Segmente ---------- */
 .type-tabs { display: flex; flex-wrap: wrap; gap: 6px; }

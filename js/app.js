@@ -106,6 +106,15 @@
     const box = $('#type-fields');
     box.innerHTML = '';
     const t = TYPES[state.type];
+    if (state.type === 'vcard') {
+      const bar = document.createElement('div');
+      bar.className = 'import-bar full';
+      bar.innerHTML = '<button type="button" class="btn small">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>' +
+        'vCard-Datei importieren</button><span>.vcf aus Kontakte, Outlook, Google usw. – oder Datei hierher ziehen</span>';
+      bar.querySelector('button').addEventListener('click', () => $('#file-vcf').click());
+      box.appendChild(bar);
+    }
     for (const f of t.fields) {
       const key = 'content.' + state.type + '.' + f.k;
       let wrap;
@@ -380,6 +389,22 @@
     reader.readAsText(file);
   }
 
+  function importVcf(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const d = window.QRCR_PARSE_VCARD(reader.result);
+      if (!d || !Object.keys(d).length) { toast('Datei enthält keine gültige vCard', true); return; }
+      const c = state.content.vcard;
+      for (const k of Object.keys(c)) c[k] = typeof d[k] === 'string' ? d[k] : (typeof c[k] === 'boolean' ? false : '');
+      state.type = 'vcard';
+      buildTypeFields();
+      update();
+      const name = [d.first, d.last].filter(Boolean).join(' ') || d.org || 'Kontakt';
+      toast('vCard von ' + name + ' importiert');
+    };
+    reader.readAsText(file);
+  }
+
   // ---------------------------------------------------------------------
   // Logo
   // ---------------------------------------------------------------------
@@ -533,7 +558,13 @@
       if (e.defaultPrevented) return;
       e.preventDefault();
       const f = e.dataTransfer.files[0];
-      if (f && /json|qrcr/i.test(f.name + f.type)) importConfig(f);
+      if (!f) return;
+      if (/\.vcf$|vcard/i.test(f.name + ' ' + f.type)) importVcf(f);
+      else if (/json|qrcr/i.test(f.name + f.type)) importConfig(f);
+    });
+    $('#file-vcf').addEventListener('change', (e) => {
+      if (e.target.files[0]) importVcf(e.target.files[0]);
+      e.target.value = '';
     });
 
     syncUI();

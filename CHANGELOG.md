@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 – 2026-12-18
+
+- vCard-Dateien (.vcf, Version 2.1/3.0/4.0) direkt importieren, per Button oder Drag & Drop
+- Versions-Tag im Header vertikal zentriert und dezenter
+
 ## 1.0.0 – 2026-12-18
 
 - Erste Version von QRCR: QR-Code Creator
