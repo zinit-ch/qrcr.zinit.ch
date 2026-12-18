@@ -511,6 +511,25 @@
     bindSegments();
     buildTypeFields();
 
+    // Hell/Dunkel: ohne gespeicherte Wahl folgt die Seite dem System
+    const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDark = () => (document.documentElement.dataset.theme || (darkMQ.matches ? 'dark' : 'light')) === 'dark';
+    const themeBtn = $('#btn-theme');
+    const syncThemeBtn = () => {
+      const label = isDark() ? 'Hellen Modus aktivieren' : 'Dunklen Modus aktivieren';
+      themeBtn.title = label;
+      themeBtn.setAttribute('aria-label', label);
+      document.querySelector('meta[name=theme-color]').content = isDark() ? '#0b1020' : '#1e1b4b';
+    };
+    themeBtn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('qrcr.theme', next); } catch (e) { /* ignorieren */ }
+      syncThemeBtn();
+    });
+    darkMQ.addEventListener('change', syncThemeBtn);
+    syncThemeBtn();
+
     $('#btn-download').addEventListener('click', download);
     $('#btn-copy').addEventListener('click', copy);
     $('#btn-export-config').addEventListener('click', exportConfig);

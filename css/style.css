@@ -14,8 +14,21 @@
   color-scheme: light;
 }
 
+:root[data-theme=dark] {
+  --bg: #0b1020;
+  --card: #141a2e;
+  --ink: #e5e7eb;
+  --muted: #9ca3af;
+  --line: #263049;
+  --soft: #1b2340;
+  --accent: #a78bfa;
+  --accent-soft: #2a2350;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme=light]) {
     --bg: #0b1020;
     --card: #141a2e;
     --ink: #e5e7eb;
@@ -64,6 +77,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-toggle { width: 42px; padding: 0; flex: none; align-self: stretch; }
+.theme-toggle svg { flex: none; width: 20px; height: 20px; }
+.theme-toggle .i-sun { display: none; }
+:root[data-theme=dark] .theme-toggle .i-sun { display: block; }
+:root[data-theme=dark] .theme-toggle .i-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .theme-toggle .i-sun { display: block; }
+  :root:not([data-theme=light]) .theme-toggle .i-moon { display: none; }
+}
 .topbar .btn.ghost { color: #fff; border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.06); }
 .topbar .btn.ghost:hover { background: rgba(255,255,255,.16); }
 
@@ -298,5 +320,6 @@ input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; m
   .topbar-inner { min-height: 0; }
   .topbar-actions { width: 100%; }
   .topbar-actions .btn { flex: 1; padding: 8px 10px; font-size: 13px; }
+  .topbar-actions .theme-toggle { flex: none; width: 38px; }
   .preview-stage { min-height: 0; padding: 16px; }
 }

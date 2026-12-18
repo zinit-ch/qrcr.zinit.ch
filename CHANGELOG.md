@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 – 2026-12-18
+
+- Schalter für hellen und dunklen Modus im Header (Wahl wird gespeichert, ohne Wahl folgt die Seite dem System)
+
 ## 1.1.0 – 2026-12-18
 
 - vCard-Dateien (.vcf, Version 2.1/3.0/4.0) direkt importieren, per Button oder Drag & Drop
