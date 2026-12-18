@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QRCR: QR-Code Creator</title>
+  <meta name="description" content="QRCR: QR-Codes für Links, Text, E-Mail, WLAN, Kontakte und mehr erstellen. Mit Rahmen, Untertiteln, Farben, Logo und Konfig-Export. Läuft komplett im Browser.">
+  <meta name="theme-color" content="#1e1b4b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="QRCR Startseite">
+        <img src="assets/logo.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <strong>QRCR</strong>
+          <span>QR-Code Creator</span>
+        </span>
+        <span class="version-badge" id="version-badge" title="Version"></span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="btn ghost" id="btn-import" title="Gespeicherte Konfiguration laden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+          Konfig importieren
+        </button>
+        <button type="button" class="btn ghost" id="btn-export-config" title="Aktuelle Einstellungen als Datei speichern">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 21h14"/></svg>
+          Konfig exportieren
+        </button>
+        <input type="file" id="file-import" accept=".json,.qrcr,application/json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <div class="settings">
+
+      <!-- 1. Inhalt -->
+      <section class="card" aria-labelledby="h-content">
+        <h2 id="h-content"><span class="step">1</span> Inhalt</h2>
+        <div class="type-tabs" id="type-tabs" role="tablist" aria-label="Inhaltstyp"></div>
+        <div id="type-fields" class="fields"></div>
+      </section>
+
+      <!-- 2. Design -->
+      <section class="card" aria-labelledby="h-design">
+        <h2 id="h-design"><span class="step">2</span> Farben &amp; Stil</h2>
+
+        <div class="label">Farbvorlagen</div>
+        <div class="presets" id="presets"></div>
+
+        <div class="grid2">
+          <label class="field">
+            <span>Vordergrund</span>
+            <span class="color"><input type="color" data-k="design.fg"><input type="text" data-k="design.fg" maxlength="7" spellcheck="false"></span>
+          </label>
+          <label class="field">
+            <span>Hintergrund</span>
+            <span class="color"><input type="color" data-k="design.bg"><input type="text" data-k="design.bg" maxlength="7" spellcheck="false"></span>
+          </label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-k="design.transparent"> Transparenter Hintergrund</label>
+          <label class="check"><input type="checkbox" data-k="design.gradient"> Farbverlauf</label>
+          <label class="check"><input type="checkbox" data-k="design.eyeCustom"> Eigene Farbe für Ecken</label>
+        </div>
+        <div class="grid2" data-show="design.gradient">
+          <label class="field">
+            <span>Verlauf bis</span>
+            <span class="color"><input type="color" data-k="design.fg2"><input type="text" data-k="design.fg2" maxlength="7" spellcheck="false"></span>
+          </label>
+          <label class="field">
+            <span>Winkel <output data-out="design.gradAngle"></output>°</span>
+            <input type="range" min="0" max="360" step="15" data-k="design.gradAngle">
+          </label>
+        </div>
+        <div class="grid2" data-show="design.eyeCustom">
+          <label class="field">
+            <span>Farbe der Ecken</span>
+            <span class="color"><input type="color" data-k="design.eyeColor"><input type="text" data-k="design.eyeColor" maxlength="7" spellcheck="false"></span>
+          </label>
+        </div>
+
+        <div class="label">Module</div>
+        <div class="seg" data-seg="design.moduleStyle">
+          <button type="button" data-v="square">Quadrate</button>
+          <button type="button" data-v="rounded">Abgerundet</button>
+          <button type="button" data-v="dots">Punkte</button>
+          <button type="button" data-v="diamond">Rauten</button>
+        </div>
+        <div class="label">Ecken</div>
+        <div class="seg" data-seg="design.eyeStyle">
+          <button type="button" data-v="square">Eckig</button>
+          <button type="button" data-v="rounded">Abgerundet</button>
+          <button type="button" data-v="leaf">Blatt</button>
+          <button type="button" data-v="circle">Kreis</button>
+        </div>
+
+        <div class="grid2">
+          <label class="field">
+            <span>Fehlerkorrektur</span>
+            <select data-k="design.ec">
+              <option value="L">L – 7 % (kleinster Code)</option>
+              <option value="M">M – 15 % (Standard)</option>
+              <option value="Q">Q – 25 %</option>
+              <option value="H">H – 30 % (robust)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Ruhezone <output data-out="design.margin"></output> Module</span>
+            <input type="range" min="0" max="8" step="1" data-k="design.margin">
+          </label>
+        </div>
+      </section>
+
+      <!-- 3. Rahmen & Text -->
+      <section class="card" aria-labelledby="h-frame">
+        <h2 id="h-frame"><span class="step">3</span> Rahmen &amp; Untertitel</h2>
+        <div class="frames" data-seg="frame.style" id="frames">
+          <button type="button" data-v="none"><i class="fr fr-none"></i>Ohne</button>
+          <button type="button" data-v="line"><i class="fr fr-line"></i>Linie</button>
+          <button type="button" data-v="dashed"><i class="fr fr-dashed"></i>Gestrichelt</button>
+          <button type="button" data-v="rounded"><i class="fr fr-rounded"></i>Rund</button>
+          <button type="button" data-v="solid"><i class="fr fr-solid"></i>Gefüllt</button>
+          <button type="button" data-v="bubble"><i class="fr fr-bubble"></i>Sprechblase</button>
+        </div>
+        <div class="grid3" data-hide-if="frame.style=none">
+          <label class="field">
+            <span>Rahmenfarbe</span>
+            <span class="color"><input type="color" data-k="frame.color"><input type="text" data-k="frame.color" maxlength="7" spellcheck="false"></span>
+          </label>
+          <label class="field">
+            <span>Dicke <output data-out="frame.thickness"></output></span>
+            <input type="range" min="1" max="12" step="0.5" data-k="frame.thickness">
+          </label>
+          <label class="field">
+            <span>Eckenradius <output data-out="frame.radius"></output></span>
+            <input type="range" min="0" max="20" step="1" data-k="frame.radius">
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label class="field">
+            <span>Text oben</span>
+            <input type="text" data-k="text.top" placeholder="z. B. Willkommen" maxlength="80">
+          </label>
+          <label class="field">
+            <span>Untertitel</span>
+            <input type="text" data-k="text.bottom" placeholder="z. B. SCAN MICH" maxlength="80">
+          </label>
+        </div>
+        <div class="label">Schnellwahl Untertitel</div>
+        <div class="chips" id="caption-chips"></div>
+        <div class="grid3">
+          <label class="field">
+            <span>Schrift</span>
+            <select data-k="text.font">
+              <option value="sans">Sans Serif</option>
+              <option value="rounded">Rund</option>
+              <option value="serif">Serif</option>
+              <option value="mono">Monospace</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Schriftgrösse <output data-out="text.size"></output></span>
+            <input type="range" min="4" max="16" step="0.5" data-k="text.size">
+          </label>
+          <label class="field" data-hide-if="text.auto=true">
+            <span>Textfarbe</span>
+            <span class="color"><input type="color" data-k="text.color"><input type="text" data-k="text.color" maxlength="7" spellcheck="false"></span>
+          </label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-k="text.bold"> Fett</label>
+          <label class="check"><input type="checkbox" data-k="text.auto"> Textfarbe automatisch</label>
+        </div>
+      </section>
+
+      <!-- 4. Logo -->
+      <section class="card" aria-labelledby="h-logo">
+        <h2 id="h-logo"><span class="step">4</span> Logo in der Mitte <small>optional</small></h2>
+        <div class="logo-row">
+          <label class="drop" id="logo-drop">
+            <input type="file" id="logo-file" accept="image/*" hidden>
+            <img id="logo-preview" alt="" hidden>
+            <span id="logo-hint">Bild wählen oder hierher ziehen</span>
+          </label>
+          <div class="logo-opts">
+            <div class="checks">
+              <label class="check"><input type="checkbox" data-k="logo.enabled"> Logo anzeigen</label>
+              <label class="check"><input type="checkbox" data-k="logo.clear"> Module dahinter entfernen</label>
+              <label class="check"><input type="checkbox" data-k="logo.plate"> Hintergrundfläche</label>
+            </div>
+            <label class="field">
+              <span>Grösse <output data-out="logo.size"></output> %</span>
+              <input type="range" min="10" max="30" step="1" data-k="logo.size">
+            </label>
+            <button type="button" class="btn small ghost" id="logo-remove">Logo entfernen</button>
+          </div>
+        </div>
+        <p class="hint">Mit Logo wird automatisch eine hohe Fehlerkorrektur verwendet. Bitte den Code danach mit dem Handy testen.</p>
+      </section>
+    </div>
+
+    <!-- Vorschau -->
+    <aside class="preview-col">
+      <div class="card preview-card">
+        <div class="preview-stage" id="preview-stage">
+          <div id="preview" class="preview" aria-live="polite"></div>
+        </div>
+        <div class="status" id="status"></div>
+
+        <div class="label">Grösse (Breite)</div>
+        <div class="seg sizes" data-seg="output.size">
+          <button type="button" data-v="256">256</button>
+          <button type="button" data-v="512">512</button>
+          <button type="button" data-v="1024">1024</button>
+          <button type="button" data-v="2048">2048</button>
+          <button type="button" data-v="4096">4096</button>
+        </div>
+        <div class="size-row">
+          <label class="field inline">
+            <span>Eigene Breite</span>
+            <input type="number" min="64" max="8192" step="1" data-k="output.size"> <em>px</em>
+          </label>
+          <span class="size-info" id="size-info"></span>
+        </div>
+
+        <div class="label">Format</div>
+        <div class="seg" data-seg="output.format">
+          <button type="button" data-v="png">PNG</button>
+          <button type="button" data-v="jpg">JPG</button>
+          <button type="button" data-v="svg">SVG</button>
+          <button type="button" data-v="webp">WEBP</button>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="btn-download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+            Herunterladen
+          </button>
+          <button type="button" class="btn" id="btn-copy" title="Bild in die Zwischenablage kopieren">Kopieren</button>
+        </div>
+        <div class="actions secondary">
+          <button type="button" class="btn small ghost" id="btn-show-content">Inhalt anzeigen</button>
+          <button type="button" class="btn small ghost" id="btn-reset">Alles zurücksetzen</button>
+        </div>
+        <pre class="content-dump" id="content-dump" hidden></pre>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="wrap footer">
+    <span>QRCR: QR-Code Creator · <span class="version" id="version"></span></span>
+    <span>Alles wird lokal im Browser erzeugt, es werden keine Daten übertragen.</span>
+    <a href="https://github.com/zinit-ch/qrcr.zinit.ch" rel="noopener">GitHub</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="js/version.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/types.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
