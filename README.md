@@ -28,7 +28,7 @@ npx http-server . -p 8080
 | --- | --- |
 | `index.html` | Seite |
 | `css/style.css` | Gestaltung (hell/dunkel) |
-| `js/version.js` | **Versionsnummer** – bei jeder Änderung erhöhen und in `CHANGELOG.md` eintragen |
+| `js/version.js` | Versionsnummer (wird beim Deployment aus dem Git-Tag gesetzt, lokal `dev`) |
 | `js/types.js` | Inhaltstypen und deren Formate |
 | `js/render.js` | Erzeugt das Bild als SVG (Vorschau und Export) |
 | `js/app.js` | Bedienung, Speichern, Import/Export |
@@ -37,7 +37,18 @@ npx http-server . -p 8080
 
 ## Veröffentlichung
 
-GitHub Pages aus dem Branch `main` (Ordner `/`), eigene Domain über die Datei `CNAME`.
-DNS: `CNAME`-Eintrag `qrcr` → `zinit-ch.github.io`.
+Deployment über GitHub Actions (`.github/workflows/pages.yml`) auf GitHub Pages. Der Workflow läuft
+bei jedem Tag `v*` oder von Hand („Run workflow“). Die angezeigte Version ist der neueste Git-Tag
+(`git describe --tags`).
+
+Neue Version veröffentlichen:
+
+```sh
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+Einmalige Einrichtung: unter *Settings → Pages* als Source „GitHub Actions“ wählen und die
+Custom domain `qrcr.zinit.ch` eintragen. DNS: `CNAME`-Eintrag `qrcr` → `zinit-ch.github.io`.
 
 „QR Code“ ist eine eingetragene Marke der DENSO WAVE INCORPORATED.

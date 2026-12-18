@@ -1,3 +1,4 @@
-// Versionsnummer der Webseite. Bei jeder Änderung erhöhen (Semantic Versioning)
-// und im CHANGELOG.md festhalten.
-window.QRCR_VERSION = '1.0.0';
+// Versionsnummer der Webseite. Beim Deployment schreibt der Workflow hier den
+// aktuellen Git-Tag hinein (z. B. "v1.2.0", oder "v1.2.0-3-gabc1234" für Commits danach).
+// Lokal wird "dev" angezeigt.
+window.QRCR_VERSION = 'dev';

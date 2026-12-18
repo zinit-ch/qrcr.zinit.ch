@@ -7,3 +7,4 @@
 - Rahmen, Text oben und Untertitel, Farben, Farbverlauf, Modul- und Eckenstile, Logo
 - Export als PNG, JPG, SVG, WEBP in frei wählbarer Grösse
 - Konfig-Export/-Import als JSON
+- Deployment per GitHub-Actions-Workflow bei Tags `v*`, Version aus dem Git-Tag

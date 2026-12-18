@@ -4,7 +4,7 @@
 
   const TYPES = window.QRCR_TYPES;
   const R = window.QRCR_RENDER;
-  const VERSION = window.QRCR_VERSION || '0.0.0';
+  const VERSION = window.QRCR_VERSION || 'dev';
   const STORAGE_KEY = 'qrcr.state.v1';
   const SCHEMA = 1;
 
@@ -478,7 +478,7 @@
   }
 
   function init() {
-    for (const el of $$('#version, #version-badge')) el.textContent = 'v' + VERSION;
+    for (const el of $$('#version, #version-badge')) el.textContent = /^\d/.test(VERSION) ? 'v' + VERSION : VERSION;
     buildTypeTabs();
     buildPresets();
     buildCaptions();
